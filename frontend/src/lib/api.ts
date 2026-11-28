@@ -9,6 +9,23 @@ let _deployment: any = null;
 let _hostProvider: JsonRpcProvider | null = null;
 let _sodaRead: Contract | null = null;
 
+async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.toLowerCase().includes('json')) {
+    throw new Error(
+      `Relayer returned a non-JSON response (HTTP ${res.status}). ` +
+      'Check that VITE_RELAYER_URL is the public base URL of the relayer service, then rebuild the frontend.'
+    );
+  }
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error || `Relayer request failed (HTTP ${res.status}).`);
+  }
+  return data as T;
+}
+
 export async function fetchConfig() {
   if (_deployment) return _deployment;
   const envAddr = import.meta.env.VITE_SODA_ADDRESS;
@@ -17,8 +34,7 @@ export async function fetchConfig() {
     return _deployment;
   }
   try {
-    const res = await fetch(`${RELAYER_URL}/config`);
-    const data = await res.json();
+    const data = await fetchJson<{ deployment?: unknown }>(`${RELAYER_URL}/config`);
     _deployment = data.deployment;
     return _deployment;
   } catch {
@@ -46,29 +62,24 @@ export async function getSodaContract(): Promise<Contract> {
 }
 
 export async function fetchHealth() {
-  const res = await fetch(`${RELAYER_URL}/health`);
-  return res.json();
+  return fetchJson(`${RELAYER_URL}/health`);
 }
 
 export async function fetchRequest(id: string) {
-  const res = await fetch(`${RELAYER_URL}/requests/${id}`);
-  return res.json();
+  return fetchJson<Record<string, unknown>>(`${RELAYER_URL}/requests/${id}`);
 }
 
 export async function fetchRequests(owner?: string) {
   const url = owner ? `${RELAYER_URL}/requests?owner=${owner}` : `${RELAYER_URL}/requests`;
-  const res = await fetch(url);
-  return res.json();
+  return fetchJson(url);
 }
 
 export async function fundLocalDerivedAddress(address: string): Promise<string> {
-  const res = await fetch(`${RELAYER_URL}/local/fund-derived`, {
+  const data = await fetchJson<{ txHash: string }>(`${RELAYER_URL}/local/fund-derived`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ address }),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Failed to fund local derived address.');
   return data.txHash;
 }
 

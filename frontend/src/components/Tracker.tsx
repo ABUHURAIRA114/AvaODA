@@ -34,7 +34,7 @@ export default function Tracker({ wallet, initialId }: Props) {
   const fetchData = async (id: string) => {
     try {
       const res = await fetchRequest(id);
-      if (res.error) { setError(res.error); setData(null); }
+      if (typeof res.error === 'string') { setError(res.error); setData(null); }
       else { setData(res); setError(''); }
     } catch (err: any) {
       setError(err.message || 'Failed to fetch request');

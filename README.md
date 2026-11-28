@@ -59,7 +59,9 @@ requests to it. The default remains `127.0.0.1` for local development.
 To host the frontend on Railway as a separate service, use the repository root, build
 with `npm --workspace=frontend run build`, and start with `npm run frontend:serve`.
 Set its `VITE_` variables before building; they are public frontend configuration, not
-secrets.
+secrets. `VITE_RELAYER_URL` must be the public base URL of the relayer/API service
+(for example, `https://<relayer-service-domain>`), not the frontend URL. Vite embeds
+these values at build time, so redeploy the frontend after changing them.
 
 ## Vercel frontend preview
 
@@ -69,6 +71,7 @@ public build environment variables in Vercel:
 - `VITE_DEPLOYMENT_NETWORK=fuji`
 - `VITE_SODA_ADDRESS` from `shared/deployments/fuji.json`
 - `VITE_HOST_RPC_URL=https://avalanche-fuji-c-chain-rpc.publicnode.com`
+- `VITE_RELAYER_URL` set to the public base URL of the hosted relayer/API service
 
 Until the signer and relayer/API are hosted and `VITE_RELAYER_URL` is configured, the
 site is a frontend preview only; requests will not be signed or broadcast.
