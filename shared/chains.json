@@ -1,0 +1,41 @@
+{
+  "chains": [
+    {
+      "key": "fuji",
+      "chainId": 43113,
+      "name": "Avalanche Fuji",
+      "rpc": "https://api.avax-test.network/ext/bc/C/rpc",
+      "explorer": "https://testnet.snowtrace.io",
+      "nativeSymbol": "AVAX",
+      "isDefault": true
+    },
+    {
+      "key": "base-sepolia",
+      "chainId": 84532,
+      "name": "Base Sepolia",
+      "rpc": "https://sepolia.base.org",
+      "explorer": "https://sepolia.basescan.org",
+      "nativeSymbol": "ETH",
+      "isDefault": false
+    },
+    {
+      "key": "local-dest",
+      "chainId": 31338,
+      "name": "Local Destination",
+      "rpc": "http://127.0.0.1:8546",
+      "explorer": "",
+      "nativeSymbol": "ETH",
+      "isDefault": false
+    },
+    {
+      "key": "local-host",
+      "chainId": 31337,
+      "name": "Local Host (Hardhat)",
+      "rpc": "http://127.0.0.1:8545",
+      "explorer": "",
+      "nativeSymbol": "AVAX",
+      "isDefault": false,
+      "hostOnly": true
+    }
+  ]
+}

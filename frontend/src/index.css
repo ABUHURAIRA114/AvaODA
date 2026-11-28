@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #0F0F1A;
+  color: #e2e8f0;
+}
+
+@layer utilities {
+  .avax-gradient {
+    background: linear-gradient(135deg, #E84142 0%, #c72c2d 100%);
+  }
+  .card-glass {
+    background: rgba(22, 33, 62, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(30, 58, 95, 0.5);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0F0F1A; }
+::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #E84142; }

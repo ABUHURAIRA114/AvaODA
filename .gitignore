@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Env & secrets (never commit keys!)
+.env
+.env.*
+!.env.example
+
+# Relayer & Signer local state
+relayer/state.json
+signer/state.json
+relayer/state*.json
+signer/state*.json
+*.state.json
+
+# Logs & pids
+*.log
+.local-pids
+logs/
+
+# Hardhat build outputs
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+
+# Frontend build
+frontend/dist/
+
+# Misc
+.DS_Store
+Thumbs.db

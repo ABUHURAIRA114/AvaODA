@@ -1,0 +1,20 @@
+{
+  "name": "@avasoda/relayer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx tsx src/relayer.ts"
+  },
+  "dependencies": {
+    "@avasoda/sdk": "*",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "ethers": "^6.13.5",
+    "express": "^4.21.2",
+    "tsx": "^4.19.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0"
+  }
+}
