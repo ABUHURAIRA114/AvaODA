@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "npx tsx src/relayer.ts"
+    "start": "node init && npx tsx src/relayer.ts"
   },
   "dependencies": {
     "@avasoda/sdk": "*",

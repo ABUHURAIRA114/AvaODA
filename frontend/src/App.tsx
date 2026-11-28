@@ -133,9 +133,6 @@ export default function App() {
       {/* Footer */}
       <footer className="border-t border-avax-border py-4 text-center text-xs text-gray-500">
         AvaSODA — {HOST_CHAIN_BADGE} | Demo — Single Operator Trust Model |{' '}
-        <a href="https://github.com/derek2403/frontier" target="_blank" rel="noopener noreferrer" className="text-avax-red hover:underline">
-          Inspired by SODA
-        </a>
       </footer>
     </div>
   );

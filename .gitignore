@@ -2,8 +2,6 @@
 node_modules/
 
 # Env & secrets (never commit keys!)
-.env
-.env.*
 !.env.example
 
 # Relayer & Signer local state
@@ -29,3 +27,4 @@ frontend/dist/
 # Misc
 .DS_Store
 Thumbs.db
+config.bat

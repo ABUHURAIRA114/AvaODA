@@ -28,7 +28,7 @@
     "frontend:serve": "node scripts/serve-frontend.mjs",
     "signer:fuji": "cross-env ENV_FILE=.env.fuji npm --workspace=signer run start",
     "relayer:fuji": "cross-env ENV_FILE=.env.fuji npm --workspace=relayer run start",
-    "dev:all": "npx concurrently -n signer,relayer,frontend -c cyan,yellow,magenta \"npm run signer\" \"npm run relayer\" \"npm run frontend\"",
+    "dev:all": "node init && npx concurrently -n signer,relayer,frontend -c cyan,yellow,magenta \"npm run signer\" \"npm run relayer\" \"npm run frontend\"",
     "demo:simulate": "npx tsx scripts/simulate-demo.ts"
   },
   "devDependencies": {

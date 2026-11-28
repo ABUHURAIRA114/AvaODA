@@ -7,6 +7,18 @@ const STEPS = [
   { step: '4', title: 'Relayer Broadcasts', desc: 'Relayer rebuilds the signed tx from on-chain data, tops up gas if needed (capped), and broadcasts to the destination chain.', color: 'text-blue-400' },
 ];
 
+const INCIDENTS = [
+  { name: 'Kelp DAO', date: 'Apr 2026', loss: '~$292M', what: 'Attackers forged a cross-chain message and released 116,500 rsETH, about 18% of the token’s supply. The bridge relied on a single verifier.', url: 'https://www.coindesk.com/tech/2026/04/19/2026-s-biggest-crypto-exploit-kelp-dao-hit-for-usd292-million-with-wrapped-ether-stranded-across-20-chains' },
+  { name: 'Verus bridge', date: '2026', loss: '$11.58M+', what: 'A fake cross-chain transfer message let a hacker move funds out of the Ethereum bridge.', url: 'https://cointelegraph.com/news/verus-ethereum-bridge-reportedly-exploited-for-millions' },
+  { name: 'Taiko bridge', date: 'Jun 2026', loss: '~$1.7M', what: 'Forged cross-chain proofs made fake withdrawals look real on Ethereum. The network had to be halted.', url: 'https://www.coindesk.com/tech/2026/06/22/taiko-halts-its-ethereum-layer-2-network-after-a-bridge-exploit-token-dives-10' },
+];
+
+const VIDEOS = [
+  { id: 'hV7JuhA3_Y4', title: 'This Hack Just Broke DeFi… And Exposed Everything' },
+  { id: 'kByRrUsnoTE', title: 'KelpDAO’s hack triggered a DeFi run on the bank, and the contagion is still spreading' },
+  { id: 'fAgKB4Nr_m0', title: 'KelpDAO exploit submerges Aave (Galaxy Grid)' },
+];
+
 const PARTS = [
   { title: 'SodaSigner contract', desc: 'The coordinator on Avalanche. Derives addresses, enforces chain, gas and fee limits, builds the unsigned EIP-1559 transaction, and verifies signatures with ecrecover. Unclaimed fees on expired requests can be reclaimed.' },
   { title: 'Signer service', desc: 'Watches for requests, rebuilds everything itself, and refuses anything expired, over the value limit, on a blocked chain, or with a mismatched hash. Then signs and calls finalizeSignature().' },
@@ -90,6 +102,58 @@ export default function Overview() {
             it, so the audit trail is complete. No bridge.
           </p>
         </div>
+      </div>
+
+      {/* Real incidents */}
+      <div className="card-glass rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-1">This is happening right now</h2>
+        <p className="text-sm text-gray-400 mb-4">
+          Here are some examples of global issues happening right now because of this problem. By June 2026, bridge
+          attacks had already drained $340.7 million across 14 major exploits this year.{' '}
+          <a href="https://www.dextools.io/news/crypto-bridge-hacks-340-million-2026-peckshield-alert-june-2026" target="_blank" rel="noreferrer" className="text-avax-red hover:underline">Source</a>
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {INCIDENTS.map(({ name, date, loss, what, url }) => (
+            <a key={name} href={url} target="_blank" rel="noreferrer" className="bg-avax-darker/50 rounded-lg p-4 border border-avax-border/50 hover:border-avax-red/60 block">
+              <div className="flex items-baseline justify-between mb-1">
+                <h3 className="font-medium text-white">{name}</h3>
+                <span className="text-yellow-400 font-semibold">{loss}</span>
+              </div>
+              <div className="text-xs text-gray-500 mb-2">{date}</div>
+              <p className="text-sm text-gray-400">{what}</p>
+            </a>
+          ))}
+        </div>
+        <p className="text-sm text-gray-400 mt-4">
+          The Kelp DAO hack spread beyond one bridge. More than $13 billion left DeFi platforms in the two days after it.
+          Older cases tell the same story: Ronin (~$625M, stolen keys), Wormhole (~$325M) and Nomad (~$190M).
+        </p>
+
+        <h3 className="font-medium text-white mt-6 mb-3">Watch it happen</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {VIDEOS.map(({ id, title }) => (
+            <div key={id}>
+              <div className="aspect-video rounded-lg overflow-hidden border border-avax-border/50 bg-black">
+                <iframe
+                  className="w-full h-full"
+                  src={`https://www.youtube-nocookie.com/embed/${id}`}
+                  title={title}
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+              <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer" className="text-xs text-gray-400 hover:text-white mt-2 block">
+                {title}
+              </a>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-sm text-gray-300 mt-6">
+          AvaODA has no bridge and no pool of locked funds to drain, and every signature is checked on-chain before
+          anything is sent. The remaining risk is the signer key, which is why threshold signing is our next step.
+        </p>
       </div>
 
       {/* Flow Diagram */}

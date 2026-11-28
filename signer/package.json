@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "npx tsx src/signer.ts"
+    "start": "node init && npx tsx src/signer.ts"
   },
   "dependencies": {
     "@avasoda/sdk": "*",

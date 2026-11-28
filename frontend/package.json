@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "dev:fuji": "vite --mode fuji",
-    "build": "tsc -b && vite build",
+    "dev": "node init && vite",
+    "dev:fuji": "node init && vite --mode fuji",
+    "build": "node init && tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
