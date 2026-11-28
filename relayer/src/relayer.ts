@@ -202,7 +202,6 @@ async function main() {
 
       if (
         existing.status === "confirmed" ||
-        existing.status === "nonce_mismatch" ||
         existing.status === "topup_capped"
       ) {
         return;
@@ -236,6 +235,7 @@ async function main() {
       if (existing.status === "requested") {
         existing.status = "signed";
       }
+      existing.error = undefined;
       saveRelayerState(stateFile, state);
 
       // Verify on-chain request is Completed (status 2)
@@ -280,7 +280,7 @@ async function main() {
 
       // Check destination nonce
       const pendingNonce = await withRetry(
-        () => destProvider.getTransactionCount(existing.derived, "pending"),
+        async () => Number(await destProvider.send("eth_getTransactionCount", [existing.derived, "pending"])),
         `getTransactionCount(${existing.derived})`
       );
       if (pendingNonce !== existing.nonce) {
@@ -380,8 +380,31 @@ async function main() {
 
   async function retryStuck() {
     for (const r of Object.values(state.requests)) {
-      if (!["signed", "funded"].includes(r.status) || !r.signature) continue;
-      if ((r.retries ?? 0) >= 5) continue;
+      if (!r.signature) continue;
+      const waitingForNonce = r.status === "nonce_mismatch";
+      const waitingForFunding = r.status === "error" && r.error?.startsWith("Fund ");
+      if (!["signed", "funded"].includes(r.status) && !waitingForNonce && !waitingForFunding) continue;
+      if (!waitingForNonce && !waitingForFunding && (r.retries ?? 0) >= 5) continue;
+
+      const destProvider = getDestProvider(r.destChainId);
+      if (waitingForNonce) {
+        const pendingNonce = Number(
+          await withRetry(
+            () => destProvider.send("eth_getTransactionCount", [r.derived, "pending"]),
+            `getTransactionCount(${r.derived})`
+          )
+        );
+        if (pendingNonce !== r.nonce) continue;
+      }
+      if (waitingForFunding) {
+        const required = BigInt(r.value) + BigInt(r.gasLimit) * BigInt(r.maxFeePerGas);
+        const balance = await withRetry(
+          () => destProvider.getBalance(r.derived),
+          `getBalance(${r.derived})`
+        );
+        if (balance < required) continue;
+      }
+
       r.retries = (r.retries ?? 0) + 1;
       await processCompletedEvent({
         args: {
