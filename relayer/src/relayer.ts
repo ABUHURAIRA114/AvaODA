@@ -67,6 +67,7 @@ async function main() {
   const hostRpcUrl = process.env.HOST_RPC_URL || "http://127.0.0.1:8545";
   const pollMs = Number(process.env.POLL_MS || "2000");
   const port = Number(process.env.PORT || "8787");
+  const apiHost = process.env.API_HOST || "127.0.0.1";
   const demoMaxTopupWei = parseEther(process.env.DEMO_MAX_TOPUP || "0.01");
   const dailyTopupCapWei = parseEther(process.env.DAILY_TOPUP_CAP || "0.05");
 
@@ -128,8 +129,8 @@ async function main() {
         : undefined,
   });
 
-  app.listen(port, "127.0.0.1", () => {
-    console.log(`${C.green}API listening on http://127.0.0.1:${port}${C.reset}`);
+  app.listen(port, apiHost, () => {
+    console.log(`${C.green}API listening on http://${apiHost}:${port}${C.reset}`);
   });
 
   const inFlight = new Set<string>();

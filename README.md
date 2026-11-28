@@ -53,6 +53,9 @@ npm --workspace=frontend run dev:fuji
 For a vault demo, fund both the vault contract (for request fees) and its derived address
 (for destination transfers).
 
+For an internet-hosted relayer API, set `API_HOST=0.0.0.0` so the platform can route
+requests to it. The default remains `127.0.0.1` for local development.
+
 ## Vercel frontend preview
 
 The root `vercel.json` builds the Vite frontend from this monorepo. Configure these
@@ -66,7 +69,9 @@ Until the signer and relayer/API are hosted and `VITE_RELAYER_URL` is configured
 site is a frontend preview only; requests will not be signed or broadcast.
 
 To publish the frontend yourself, run `npx vercel login` and `npx vercel link` from the
-repository root. In Vercel Project Settings, set the three public variables above for
-Production (and Preview if desired), then run `npx vercel --prod`. Do not add `GROUP_SK`,
+repository root. Set Vercel's **Root Directory** to the repository root (`./`), not
+`frontend`: this is a monorepo, and its npm workspace build needs `sdk` and `shared`
+alongside `frontend`. In Vercel Project Settings, set the three public variables above
+for Production (and Preview if desired), then run `npx vercel --prod`. Do not add `GROUP_SK`,
 `DEPLOYER_KEY`, `SIGNER_GAS_KEY`, or `SPONSOR_KEY` to Vercel; those are not frontend
 variables. `.vercelignore` excludes local environment files from uploads.
