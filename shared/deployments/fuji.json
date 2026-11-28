@@ -1,7 +1,7 @@
 {
   "network": "fuji",
   "chainId": 43113,
-  "sodaSigner": "0xAcEd591AbfC712f839E265b4AF98B5363CC37CC4",
+  "sodaSigner": "0x7234bcdc9EF7bC806F955dcCF566fc868e9cc9AB",
   "groupPx": "0x6fa42ac5aa7a7d831ef67f6151f50e177b96d60523b24d14f61be94c348b27d9",
   "groupParity": 0,
   "feeWei": "1000000000000000",
