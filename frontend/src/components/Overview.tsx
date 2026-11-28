@@ -1,5 +1,43 @@
 import { IS_LOCAL } from '../lib/network';
 
+const STEPS = [
+  { step: '1', title: IS_LOCAL ? 'Request on local host' : 'Request on Avalanche', desc: 'Owner calls requestSignature(). Contract derives address, builds the EIP-1559 tx hash on-chain, and emits SigRequested.', color: 'text-avax-red' },
+  { step: '2', title: 'Signer Signs', desc: 'Off-chain signer reads the request, re-derives everything, signs the stored hash with the derived key, and calls finalizeSignature().', color: 'text-yellow-400' },
+  { step: '3', title: IS_LOCAL ? 'Host chain verifies' : 'Avalanche verifies', desc: 'Contract runs ecrecover and only accepts the signature if it recovers to the derived address. Emits SigCompleted.', color: 'text-green-400' },
+  { step: '4', title: 'Relayer Broadcasts', desc: 'Relayer rebuilds the signed tx from on-chain data, tops up gas if needed (capped), and broadcasts to the destination chain.', color: 'text-blue-400' },
+];
+
+const PARTS = [
+  { title: 'SodaSigner contract', desc: 'The coordinator on Avalanche. Derives addresses, enforces chain, gas and fee limits, builds the unsigned EIP-1559 transaction, and verifies signatures with ecrecover. Unclaimed fees on expired requests can be reclaimed.' },
+  { title: 'Signer service', desc: 'Watches for requests, rebuilds everything itself, and refuses anything expired, over the value limit, on a blocked chain, or with a mismatched hash. Then signs and calls finalizeSignature().' },
+  { title: 'Relayer', desc: 'Sends the signed transaction to the destination chain and tracks it until confirmed. Gas top-ups are capped per request and per day. Exposes a REST API used by the Tracker.' },
+  { title: 'Vault contract', desc: 'A contract that owns a derived address and can only spend by its own rules: one allowed recipient, a per-payment cap, and a cooldown. A bad payment is rejected before any signature request exists.' },
+  { title: 'SDK', desc: 'TypeScript derivation and EIP-1559 encoding that match the contract exactly, so every layer can double-check the others.' },
+  { title: 'Frontend', desc: 'My Accounts shows your derived address, Send creates a request, Tracker follows it to the destination chain, and Vault Demo shows the rules in action.' },
+];
+
+const GUARANTEED = [
+  'Every derived address is deterministic and can be recomputed by anyone.',
+  'The exact transaction hash is fixed on-chain before signing.',
+  'Signatures that don’t match the derived address are rejected.',
+  'Vault rules run before a request is created.',
+  'Every request, signature and refund is auditable from events.',
+];
+
+const TRUSTED = [
+  'One operator holds the group key and could sign outside the contract.',
+  'The relayer and sponsor wallet are centralized (they can delay, not forge).',
+  'No key rotation or timelock yet. This is a testnet proof of concept.',
+];
+
+const ROADMAP = [
+  ['Threshold ECDSA', 'no single key holder'],
+  ['TEE signing', 'key hidden from the operator'],
+  ['Bonded operators', 'cheating costs collateral'],
+  ['Timelocked admin', 'changes are announced first'],
+  ['Avalanche L1 + Interchain Messaging', 'native cross-chain authority'],
+];
+
 export default function Overview() {
   return (
     <div className="space-y-6">
@@ -14,16 +52,51 @@ export default function Overview() {
         </p>
       </div>
 
+      {/* Problem + Solution */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="card-glass rounded-xl p-6">
+          <h2 className="text-xl font-semibold mb-3 text-yellow-400">The problem</h2>
+          <p className="text-white font-medium">
+            Contracts and AI agents on Avalanche can’t act on other chains without giving up control.
+          </p>
+          <p className="text-gray-300 mt-2 text-sm">
+            Users, liquidity and apps are spread across Ethereum, Base and other chains. To reach them today, you pick one:
+          </p>
+          <ul className="mt-3 space-y-2 text-sm text-gray-300 list-disc pl-5">
+            <li><span className="text-white">A bridge.</span> Lock assets on one side and trust a third party to mint on the other. Bridges are the biggest source of stolen funds in crypto.</li>
+            <li><span className="text-white">A secret key on a server.</span> Simple, but one leak empties everything.</li>
+            <li><span className="text-white">A person approving every payment.</span> Safe, but it defeats the point of automation.</li>
+          </ul>
+          <p className="text-gray-300 mt-3 text-sm">
+            None of these can enforce rules like “only pay this person, up to this amount.”
+          </p>
+        </div>
+        <div className="card-glass rounded-xl p-6">
+          <h2 className="text-xl font-semibold mb-3 text-avax-red">Our solution</h2>
+          <p className="text-white font-medium">
+            AvaODA gives every Avalanche account or contract its own address on other chains, without keeping a private key inside the contract.
+          </p>
+          <p className="text-gray-300 mt-2 text-sm">
+            That address can only sign when the Avalanche contract approves. From the user’s side:
+          </p>
+          <ul className="mt-3 space-y-2 text-sm text-gray-300 list-disc pl-5">
+            <li>Sign one request on Avalanche saying what to send and where.</li>
+            <li>A signer approves it, and the Avalanche contract checks the signature belongs to that address.</li>
+            <li>The payment lands on the other chain, sent from that address.</li>
+          </ul>
+          <p className="text-gray-300 mt-3 text-sm">
+            The owner can be a person or a smart contract, so a vault or agent can hold funds on other chains with rules
+            (allowed recipient, limit, cooldown) enforced on-chain. Every action leaves an Avalanche transaction behind
+            it, so the audit trail is complete. No bridge.
+          </p>
+        </div>
+      </div>
+
       {/* Flow Diagram */}
       <div className="card-glass rounded-xl p-6">
         <h2 className="text-xl font-semibold mb-6 text-center">How It Works</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {[
-            { step: '1', title: IS_LOCAL ? 'Request on local host' : 'Request on Avalanche', desc: 'Owner calls requestSignature(). Contract derives address, builds the EIP-1559 tx hash on-chain, and emits SigRequested.', color: 'text-avax-red' },
-            { step: '2', title: 'Signer Signs', desc: 'Off-chain signer reads the request, re-derives everything, signs the stored hash with the derived key, and calls finalizeSignature().', color: 'text-yellow-400' },
-            { step: '3', title: IS_LOCAL ? 'Host chain verifies' : 'Avalanche verifies', desc: 'Contract runs ecrecover and only accepts the signature if it recovers to the derived address. Emits SigCompleted.', color: 'text-green-400' },
-            { step: '4', title: 'Relayer Broadcasts', desc: 'Relayer rebuilds the signed tx from on-chain data, tops up gas if needed (capped), and broadcasts to the destination chain.', color: 'text-blue-400' },
-          ].map(({ step, title, desc, color }) => (
+          {STEPS.map(({ step, title, desc, color }) => (
             <div key={step} className="relative">
               <div className="bg-avax-darker/50 rounded-lg p-4 h-full border border-avax-border/50">
                 <div className={`text-3xl font-bold ${color} mb-2`}>{step}</div>
@@ -35,6 +108,39 @@ export default function Overview() {
               )}
             </div>
           ))}
+        </div>
+        <p className="text-sm text-gray-400 mt-5 text-center max-w-3xl mx-auto">
+          Each address is derived as <code className="text-gray-200">P + t·G</code>, where P is the group public key
+          and t is a tweak hashed from the chain, contract, owner and path. Anyone can recompute it.
+        </p>
+      </div>
+
+      {/* What's inside */}
+      <div className="card-glass rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4">What’s Inside</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {PARTS.map(({ title, desc }) => (
+            <div key={title} className="bg-avax-darker/50 rounded-lg p-4 border border-avax-border/50">
+              <h3 className="font-medium text-avax-red mb-1">{title}</h3>
+              <p className="text-sm text-gray-400">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Trust */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="card-glass rounded-xl p-6">
+          <h2 className="text-xl font-semibold mb-3 text-green-400">Guaranteed on-chain</h2>
+          <ul className="space-y-2 text-sm text-gray-300 list-disc pl-5">
+            {GUARANTEED.map((g) => <li key={g}>{g}</li>)}
+          </ul>
+        </div>
+        <div className="card-glass rounded-xl p-6">
+          <h2 className="text-xl font-semibold mb-3 text-yellow-400">Still trusted today</h2>
+          <ul className="space-y-2 text-sm text-gray-300 list-disc pl-5">
+            {TRUSTED.map((t) => <li key={t}>{t}</li>)}
+          </ul>
         </div>
       </div>
 
@@ -50,17 +156,31 @@ export default function Overview() {
                 { title: 'Local activity', desc: 'Requests, signatures, and transfers are visible in Tracker and Activity.' },
               ]
             : [
-            { title: '~1-2s Finality', desc: 'Requests finalize in seconds, not minutes. Faster derived-authority flows.' },
-            { title: 'Low Fees', desc: 'Each request costs ~0.001 AVAX. Thousands of derived signatures per dollar.' },
-            { title: 'Core Wallet', desc: 'Native Avalanche wallet support with clean EVM integration.' },
-            { title: 'Avalanche L1 Roadmap', desc: 'Future: deploy the signer contract on a custom Avalanche L1 with Interchain Messaging for native cross-chain authority.' },
-            ]).map(({ title, desc }) => (
+                { title: '~1-2s Finality', desc: 'Requests finalize in seconds, not minutes. Faster derived-authority flows.' },
+                { title: 'Low Fees', desc: 'Each request costs ~0.001 AVAX. Thousands of derived signatures per dollar.' },
+                { title: 'Core Wallet', desc: 'Native Avalanche wallet support with clean EVM integration.' },
+                { title: 'Avalanche L1 Roadmap', desc: 'Future: deploy the signer contract on a custom Avalanche L1 with Interchain Messaging for native cross-chain authority.' },
+              ]
+          ).map(({ title, desc }) => (
             <div key={title} className="bg-avax-darker/50 rounded-lg p-4 border border-avax-border/50">
               <h3 className="font-medium text-avax-red mb-1">{title}</h3>
               <p className="text-sm text-gray-400">{desc}</p>
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Roadmap */}
+      <div className="card-glass rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4">What’s Next</h2>
+        <ul className="divide-y divide-avax-border/50">
+          {ROADMAP.map(([what, why]) => (
+            <li key={what} className="flex flex-col sm:flex-row sm:justify-between gap-1 py-2 text-sm">
+              <span className="text-white">{what}</span>
+              <span className="text-gray-400">{why}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
