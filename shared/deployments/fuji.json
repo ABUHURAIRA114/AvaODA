@@ -1,16 +1,16 @@
 {
   "network": "fuji",
   "chainId": 43113,
-  "sodaSigner": "0x64a984A70A181917d29562217EAa5A66278DecdC",
-  "groupPx": "0x474cb28258305704c710d67961442761059731c9bc09c87548aa1c75eb5d7cf7",
+  "sodaSigner": "0xAcEd591AbfC712f839E265b4AF98B5363CC37CC4",
+  "groupPx": "0x6fa42ac5aa7a7d831ef67f6151f50e177b96d60523b24d14f61be94c348b27d9",
   "groupParity": 0,
   "feeWei": "1000000000000000",
-  "deployer": "0x9ac710164B3932150b9e41bd8622636fB4a6C2Eb",
-  "deployTxHash": "0x22ee8986214179818ef9e376123e9d2bbb5a499609eb1c95e70c701b0f477369",
-  "deployBlock": 61769059,
+  "deployer": "0xcD46c6EdAbFa56Ff08e057Fc8C30D7e799282290",
+  "deployTxHash": "0x0923416752332158b3dbf7c68d581355bf1c6726df1b25212eb382412b3809e0",
+  "deployBlock": 61779990,
   "allowedChains": [
     43113,
     84532
   ],
-  "deployedAt": "2026-11-28T14:51:21.430Z"
+  "deployedAt": "2026-11-28T20:29:20.179Z"
 }
