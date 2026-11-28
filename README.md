@@ -56,6 +56,11 @@ For a vault demo, fund both the vault contract (for request fees) and its derive
 For an internet-hosted relayer API, set `API_HOST=0.0.0.0` so the platform can route
 requests to it. The default remains `127.0.0.1` for local development.
 
+To host the frontend on Railway as a separate service, use the repository root, build
+with `npm --workspace=frontend run build`, and start with `npm run frontend:serve`.
+Set its `VITE_` variables before building; they are public frontend configuration, not
+secrets.
+
 ## Vercel frontend preview
 
 The root `vercel.json` builds the Vite frontend from this monorepo. Configure these
