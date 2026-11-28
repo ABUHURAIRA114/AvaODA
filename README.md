@@ -52,3 +52,21 @@ npm --workspace=frontend run dev:fuji
 `TOPUP_OWNERS` contains the owner addresses allowed to receive relayer sponsor top-ups.
 For a vault demo, fund both the vault contract (for request fees) and its derived address
 (for destination transfers).
+
+## Vercel frontend preview
+
+The root `vercel.json` builds the Vite frontend from this monorepo. Configure these
+public build environment variables in Vercel:
+
+- `VITE_DEPLOYMENT_NETWORK=fuji`
+- `VITE_SODA_ADDRESS` from `shared/deployments/fuji.json`
+- `VITE_HOST_RPC_URL=https://avalanche-fuji-c-chain-rpc.publicnode.com`
+
+Until the signer and relayer/API are hosted and `VITE_RELAYER_URL` is configured, the
+site is a frontend preview only; requests will not be signed or broadcast.
+
+To publish the frontend yourself, run `npx vercel login` and `npx vercel link` from the
+repository root. In Vercel Project Settings, set the three public variables above for
+Production (and Preview if desired), then run `npx vercel --prod`. Do not add `GROUP_SK`,
+`DEPLOYER_KEY`, `SIGNER_GAS_KEY`, or `SPONSOR_KEY` to Vercel; those are not frontend
+variables. `.vercelignore` excludes local environment files from uploads.

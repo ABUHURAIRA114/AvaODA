@@ -111,6 +111,13 @@ export default function App() {
           </div>
         </div>
       )}
+      {!import.meta.env.VITE_RELAYER_URL && (
+        <div className="max-w-7xl mx-auto px-4 mt-4">
+          <div role="status" className="bg-yellow-900/20 border border-yellow-700/40 rounded-lg px-4 py-3 text-sm text-yellow-300">
+            Frontend preview only: the Fuji signer and relayer/API are not hosted yet. Requests will not be signed or broadcast.
+          </div>
+        </div>
+      )}
 
       {/* Content */}
       <main className="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">

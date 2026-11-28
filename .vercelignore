@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules
+.git
+.vercel
+contracts/artifacts
+contracts/cache
+contracts/typechain-types
+frontend/dist

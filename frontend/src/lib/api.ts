@@ -1,7 +1,8 @@
 import { JsonRpcProvider, Contract } from 'ethers';
 import SodaSignerAbi from '@shared/abi/SodaSigner.json';
+import { IS_LOCAL } from './network';
 
-const RELAYER_URL = import.meta.env.VITE_RELAYER_URL || 'http://127.0.0.1:8787';
+const RELAYER_URL = import.meta.env.VITE_RELAYER_URL || (IS_LOCAL ? 'http://127.0.0.1:8787' : '');
 const HOST_RPC = import.meta.env.VITE_HOST_RPC_URL || 'https://api.avax-test.network/ext/bc/C/rpc';
 
 let _deployment: any = null;
